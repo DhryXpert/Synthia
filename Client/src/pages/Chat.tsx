@@ -36,6 +36,7 @@ const Chat = () => {
   const [isLoadingChat, setIsLoadingChat] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const { user, clearUser } = useContext(UserContext);
   const navigate = useNavigate();
@@ -57,8 +58,15 @@ const Chat = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isSending]);
 
+  // Automatically focus input box when AI finishes responding or chat is ready
+  useEffect(() => {
+    if (!isSending && !isLoadingChat) {
+      inputRef.current?.focus();
+    }
+  }, [isSending, isLoadingChat, conversationId]);
+
   const handleSelectChat = async (id: string) => {
-    if (id === conversationId) return;
+    if (id === conversationId || isSending) return;
     setIsLoadingChat(true);
     setConversationId(id);
 
@@ -111,8 +119,8 @@ const Chat = () => {
 
       if (!conversationId && response.data.conversationId) {
         setConversationId(response.data.conversationId);
-        fetchConversations();
       }
+      fetchConversations();
 
       const assistantMsg: ChatMessage = response.data.assistantMessage;
       setMessages((prev) => [...prev, assistantMsg]);
@@ -246,6 +254,7 @@ const Chat = () => {
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
+                ref={inputRef}
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

@@ -4,3 +4,11 @@ export interface ChatMessage {
   content: string;
   createdAt?: string;
 }
+
+export interface Conversation {
+  _id: string;
+  title: string;
+  category: 'General' | 'Coding' | 'Creative' | 'Work';
+  isPinned: boolean;
+  updatedAt: string;
+}

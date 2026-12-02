@@ -42,12 +42,15 @@ export const sendMessage = async (
       });
     }
 
-    // Load recent messages for conversation context
-    const previousMessages = await Message.find({
+    // Load the latest 20 messages for conversation context
+    const recentMessages = await Message.find({
       conversationId: conversation._id,
     })
-      .sort({ createdAt: 1 })
-      .limit(20);
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean();
+
+    const previousMessages = recentMessages.reverse();
 
     // Save user message
     const userMessage = await Message.create({

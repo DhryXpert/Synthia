@@ -8,10 +8,9 @@ export const getConversations = async (
   res: Response
 ): Promise<void> => {
   try {
-    const conversations = await Conversation.find({ userId: req.userId }).sort({
-      isPinned: -1,
-      updatedAt: -1,
-    });
+    const conversations = await Conversation.find({ userId: req.userId })
+      .sort({ isPinned: -1, updatedAt: -1 })
+      .lean();
 
     res.status(200).json({ conversations });
   } catch (error: any) {
@@ -55,9 +54,9 @@ export const getConversationMessages = async (
       return;
     }
 
-    const messages = await Message.find({ conversationId: id }).sort({
-      createdAt: 1,
-    });
+    const messages = await Message.find({ conversationId: id })
+      .sort({ createdAt: 1 })
+      .lean();
 
     res.status(200).json({ messages });
   } catch (error: any) {

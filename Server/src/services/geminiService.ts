@@ -5,6 +5,8 @@ interface ChatHistoryItem {
   content: string;
 }
 
+const GEMINI_TIMEOUT_MS = 25000;
+
 export const generateGeminiReply = async (
   prompt: string,
   history: ChatHistoryItem[] = [],
@@ -26,10 +28,25 @@ export const generateGeminiReply = async (
     parts: [{ text: msg.content }],
   }));
 
-  const chat = model.startChat({
-    history: formattedHistory,
-  });
+  const chat = model.startChat({ history: formattedHistory });
 
-  const result = await chat.sendMessage(prompt);
-  return result.response.text();
+  const timeoutPromise = new Promise<never>((_, reject) =>
+    setTimeout(
+      () => reject(new Error('AI request timed out. Please try again.')),
+      GEMINI_TIMEOUT_MS
+    )
+  );
+
+  try {
+    const result = await Promise.race([
+      chat.sendMessage(prompt),
+      timeoutPromise,
+    ]);
+    return result.response.text();
+  } catch (error: any) {
+    if (error.status === 429) {
+      throw new Error('AI rate limit reached. Please try again in a moment.');
+    }
+    throw new Error(error.message || 'Failed to get response from AI.');
+  }
 };

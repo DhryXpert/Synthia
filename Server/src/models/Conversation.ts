@@ -35,6 +35,8 @@ const conversationSchema = new Schema<IConversation>(
   { timestamps: true }
 );
 
+conversationSchema.index({ userId: 1, isPinned: -1, updatedAt: -1 });
+
 export const Conversation = mongoose.model<IConversation>(
   'Conversation',
   conversationSchema

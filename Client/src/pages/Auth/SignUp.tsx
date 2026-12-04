@@ -72,8 +72,10 @@ const SignUp = () => {
   return (
     <AuthLayout>
       <div className="lg:w-[85%]">
-        <h3 className="text-xl font-semibold text-black">Create an Account</h3>
-        <p className="text-xs text-slate-700 mt-1 mb-6">
+        <h3 className="text-xl font-semibold text-black dark:text-slate-100">
+          Create an Account
+        </h3>
+        <p className="text-xs text-slate-700 dark:text-slate-400 mt-1 mb-6">
           Join us today by entering your details below.
         </p>
 
@@ -125,7 +127,7 @@ const SignUp = () => {
             {isLoading ? 'Creating Account...' : 'SIGN UP'}
           </button>
 
-          <p className="text-[13px] text-slate-800 mt-3">
+          <p className="text-[13px] text-slate-800 dark:text-slate-300 mt-3">
             Already have an account?{' '}
             <Link className="font-medium text-primary underline" to="/login">
               Login

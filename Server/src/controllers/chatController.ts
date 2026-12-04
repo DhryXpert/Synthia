@@ -99,3 +99,44 @@ export const sendMessage = async (
     });
   }
 };
+
+export const rateMessage = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const { rating } = req.body;
+
+    if (![1, -1, 0].includes(rating)) {
+      res.status(400).json({ message: 'Rating must be 1, -1, or 0' });
+      return;
+    }
+
+    const message = await Message.findById(id);
+    if (!message) {
+      res.status(404).json({ message: 'Message not found' });
+      return;
+    }
+
+    const conversation = await Conversation.findOne({
+      _id: message.conversationId,
+      userId: req.userId,
+    });
+
+    if (!conversation) {
+      res.status(403).json({ message: 'Not authorized to rate this message' });
+      return;
+    }
+
+    message.rating = rating;
+    await message.save();
+
+    res.status(200).json({ message });
+  } catch (error: any) {
+    res.status(500).json({
+      message: 'Failed to update rating',
+      error: error.message,
+    });
+  }
+};

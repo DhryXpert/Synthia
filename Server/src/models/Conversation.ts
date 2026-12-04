@@ -1,9 +1,16 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
+export type ChatCategory =
+  | 'General'
+  | 'Casual'
+  | 'Professional'
+  | 'Creative'
+  | 'Coding';
+
 export interface IConversation extends Document {
   userId: mongoose.Types.ObjectId;
   title: string;
-  category: 'General' | 'Coding' | 'Creative' | 'Work';
+  category: ChatCategory;
   isPinned: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -24,7 +31,7 @@ const conversationSchema = new Schema<IConversation>(
     },
     category: {
       type: String,
-      enum: ['General', 'Coding', 'Creative', 'Work'],
+      enum: ['General', 'Casual', 'Professional', 'Creative', 'Coding'],
       default: 'General',
     },
     isPinned: {

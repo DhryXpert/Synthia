@@ -8,6 +8,7 @@ import { streamGeminiReply } from '../services/geminiService.js';
 interface SendMessagePayload {
   message: string;
   conversationId?: string;
+  category?: string;
 }
 
 export const setupChatSocket = (io: SocketIOServer): void => {
@@ -57,7 +58,11 @@ export const setupChatSocket = (io: SocketIOServer): void => {
               ? `${trimmedMessage.slice(0, 40)}...`
               : trimmedMessage;
 
-          conversation = await Conversation.create({ userId, title });
+          conversation = await Conversation.create({
+            userId,
+            title,
+            category: payload.category || 'General',
+          });
         }
 
         const recentMessages = await Message.find({

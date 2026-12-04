@@ -17,9 +17,11 @@ const Input = ({ value, onChange, placeholder, label, type }: InputProps) => {
 
   return (
     <div>
-      <label className="text-[13px] text-slate-800">{label}</label>
+      <label className="text-[13px] text-slate-800 dark:text-slate-300">
+        {label}
+      </label>
 
-      <div className="w-full flex items-center justify-between gap-3 text-sm text-black bg-slate-100 rounded px-4 py-3 mb-4 mt-2 border border-slate-200 focus-within:border-primary focus-within:bg-white transition-all">
+      <div className="w-full flex items-center justify-between gap-3 text-sm text-black dark:text-slate-100 bg-slate-100 dark:bg-[#252532] rounded px-4 py-3 mb-4 mt-2 border border-slate-200 dark:border-[#2e2e40] focus-within:border-primary focus-within:bg-white dark:focus-within:bg-[#1a1a24] transition-all">
         <input
           type={inputType}
           placeholder={placeholder}

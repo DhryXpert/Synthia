@@ -6,6 +6,7 @@ export const API_PATHS = {
     LOGIN: '/api/auth/login',
     REGISTER: '/api/auth/register',
     ME: '/api/auth/me',
+    PREFERENCES: '/api/auth/preferences',
   },
   CONVERSATIONS: {
     LIST: '/api/conversations',
@@ -16,5 +17,6 @@ export const API_PATHS = {
   },
   CHAT: {
     SEND_MESSAGE: '/api/chat/message',
+    RATE_MESSAGE: (id: string) => `/api/chat/messages/${id}/rating`,
   },
 };

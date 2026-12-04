@@ -65,8 +65,10 @@ const Login = () => {
   return (
     <AuthLayout>
       <div className="lg:w-[70%]">
-        <h3 className="text-xl font-semibold text-black">Welcome Back</h3>
-        <p className="text-xs text-slate-700 mt-1 mb-6">
+        <h3 className="text-xl font-semibold text-black dark:text-slate-100">
+          Welcome Back
+        </h3>
+        <p className="text-xs text-slate-700 dark:text-slate-400 mt-1 mb-6">
           Please enter your details to log in
         </p>
 
@@ -103,7 +105,7 @@ const Login = () => {
             {isLoading ? 'Logging In...' : 'LOGIN'}
           </button>
 
-          <p className="text-[13px] text-slate-800 mt-3">
+          <p className="text-[13px] text-slate-800 dark:text-slate-300 mt-3">
             Don&apos;t have an account?{' '}
             <Link className="font-medium text-primary underline" to="/signup">
               SignUp

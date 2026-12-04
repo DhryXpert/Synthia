@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Plus, MessageSquare, Trash2, X } from 'lucide-react';
-import type { Conversation } from '../types/chat';
+import type { Conversation, ChatCategory } from '../types/chat';
 
 interface SidebarProps {
   conversations: Conversation[];
@@ -11,6 +12,15 @@ interface SidebarProps {
   onDeleteChat: (id: string) => void;
 }
 
+const CATEGORIES: ('All' | ChatCategory)[] = [
+  'All',
+  'General',
+  'Casual',
+  'Professional',
+  'Creative',
+  'Coding',
+];
+
 const Sidebar = ({
   conversations,
   activeId,
@@ -20,22 +30,28 @@ const Sidebar = ({
   onSelectChat,
   onDeleteChat,
 }: SidebarProps) => {
+  const [selectedCategory, setSelectedCategory] = useState<'All' | ChatCategory>('All');
+
+  const filteredConversations =
+    selectedCategory === 'All'
+      ? conversations
+      : conversations.filter((c) => c.category === selectedCategory);
+
   return (
     <>
-      {/* Mobile backdrop */}
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/30 z-20 md:hidden"
+          className="fixed inset-0 bg-black/40 z-20 md:hidden"
         />
       )}
 
       <aside
-        className={`fixed md:static inset-y-0 left-0 z-30 w-72 bg-slate-50 border-r border-slate-200 flex flex-col transition-transform duration-200 ${
+        className={`fixed md:static inset-y-0 left-0 z-30 w-72 bg-slate-50 dark:bg-[#14141c] border-r border-slate-200 dark:border-[#252538] flex flex-col transition-transform duration-200 ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="p-4 border-b border-slate-200 dark:border-[#252538] flex items-center justify-between gap-2">
           <button
             onClick={() => {
               onNewChat();
@@ -49,11 +65,28 @@ const Sidebar = ({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-500 hover:text-slate-800 md:hidden cursor-pointer"
+            className="p-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 md:hidden cursor-pointer"
             title="Close sidebar"
           >
             <X size={20} />
           </button>
+        </div>
+
+        {/* Category Filter */}
+        <div className="px-3 pt-3 pb-1 flex flex-wrap gap-1.5">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                selectedCategory === cat
+                  ? 'bg-primary text-white'
+                  : 'bg-slate-200/60 dark:bg-[#252532] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#2e2e40]'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-1">
@@ -61,12 +94,12 @@ const Sidebar = ({
             Recent Chats
           </p>
 
-          {conversations.length === 0 ? (
+          {filteredConversations.length === 0 ? (
             <p className="text-xs text-slate-400 px-3 py-4">
-              No past conversations yet.
+              No conversations found.
             </p>
           ) : (
-            conversations.map((conv) => {
+            filteredConversations.map((conv) => {
               const isActive = conv._id === activeId;
               return (
                 <div
@@ -77,8 +110,8 @@ const Sidebar = ({
                   }}
                   className={`group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm cursor-pointer transition-colors ${
                     isActive
-                      ? 'bg-violet-100 text-primary font-medium'
-                      : 'text-slate-700 hover:bg-slate-100'
+                      ? 'bg-violet-100 dark:bg-[#2a2040] text-primary font-medium'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1e1e2a]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">

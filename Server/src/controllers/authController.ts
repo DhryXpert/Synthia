@@ -124,3 +124,43 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
     res.status(500).json({ message: 'Error fetching user', error: error.message });
   }
 };
+
+export const updatePreferences = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  try {
+    const { theme, botName } = req.body;
+    const updates: Record<string, string> = {};
+
+    if (theme === 'light' || theme === 'dark') {
+      updates.theme = theme;
+    }
+    if (typeof botName === 'string' && botName.trim()) {
+      updates.botName = botName.trim().slice(0, 30);
+    }
+
+    const user = await User.findByIdAndUpdate(req.userId, updates, {
+      new: true,
+    }).select('-password');
+
+    if (!user) {
+      res.status(404).json({ message: 'User not found' });
+      return;
+    }
+
+    res.status(200).json({
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        profileImageUrl: user.profileImageUrl,
+        theme: user.theme,
+        botName: user.botName,
+        role: user.role,
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({ message: 'Error updating preferences', error: error.message });
+  }
+};

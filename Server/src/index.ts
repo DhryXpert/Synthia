@@ -9,6 +9,7 @@ import conversationRoutes from './routes/conversationRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import { apiLimiter, chatLimiter } from './middleware/rateLimiter.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import { setupChatSocket } from './socket/chatSocket.js';
 
 dotenv.config();
 
@@ -56,13 +57,7 @@ app.use(notFound);
 app.use(errorHandler);
 
 // Socket connection handling
-io.on('connection', (socket) => {
-  console.log(`🔌 Client connected to WebSocket: ${socket.id}`);
-
-  socket.on('disconnect', () => {
-    console.log(`🔌 Client disconnected from WebSocket: ${socket.id}`);
-  });
-});
+setupChatSocket(io);
 
 // Start Server and initiate DB connection
 server.listen(PORT, () => {

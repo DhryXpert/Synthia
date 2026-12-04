@@ -7,11 +7,7 @@ interface ChatHistoryItem {
 
 const GEMINI_TIMEOUT_MS = 25000;
 
-export const generateGeminiReply = async (
-  prompt: string,
-  history: ChatHistoryItem[] = [],
-  botName = 'Synthia'
-): Promise<string> => {
+const createGeminiChat = (history: ChatHistoryItem[], botName: string) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     throw new Error('GEMINI_API_KEY is not configured in .env');
@@ -28,7 +24,22 @@ export const generateGeminiReply = async (
     parts: [{ text: msg.content }],
   }));
 
-  const chat = model.startChat({ history: formattedHistory });
+  return model.startChat({ history: formattedHistory });
+};
+
+const formatGeminiError = (error: any): Error => {
+  if (error.status === 429) {
+    return new Error('AI rate limit reached. Please try again in a moment.');
+  }
+  return new Error(error.message || 'Failed to get response from AI.');
+};
+
+export const generateGeminiReply = async (
+  prompt: string,
+  history: ChatHistoryItem[] = [],
+  botName = 'Synthia'
+): Promise<string> => {
+  const chat = createGeminiChat(history, botName);
 
   const timeoutPromise = new Promise<never>((_, reject) =>
     setTimeout(
@@ -44,9 +55,32 @@ export const generateGeminiReply = async (
     ]);
     return result.response.text();
   } catch (error: any) {
-    if (error.status === 429) {
-      throw new Error('AI rate limit reached. Please try again in a moment.');
+    throw formatGeminiError(error);
+  }
+};
+
+export const streamGeminiReply = async (
+  prompt: string,
+  history: ChatHistoryItem[] = [],
+  botName = 'Synthia',
+  onChunk: (chunkText: string) => void
+): Promise<string> => {
+  const chat = createGeminiChat(history, botName);
+
+  try {
+    const result = await chat.sendMessageStream(prompt);
+    let fullText = '';
+
+    for await (const chunk of result.stream) {
+      const text = chunk.text();
+      if (text) {
+        fullText += text;
+        onChunk(text);
+      }
     }
-    throw new Error(error.message || 'Failed to get response from AI.');
+
+    return fullText;
+  } catch (error: any) {
+    throw formatGeminiError(error);
   }
 };

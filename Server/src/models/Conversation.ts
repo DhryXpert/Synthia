@@ -43,6 +43,7 @@ const conversationSchema = new Schema<IConversation>(
 );
 
 conversationSchema.index({ userId: 1, isPinned: -1, updatedAt: -1 });
+conversationSchema.index({ userId: 1, category: 1, updatedAt: -1 });
 
 export const Conversation = mongoose.model<IConversation>(
   'Conversation',

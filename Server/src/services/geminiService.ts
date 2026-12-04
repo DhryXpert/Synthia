@@ -1,4 +1,8 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import {
+  getCachedResponse,
+  setCachedResponse,
+} from '../utils/responseCache.js';
 
 interface ChatHistoryItem {
   sender: 'user' | 'assistant';
@@ -39,6 +43,12 @@ export const generateGeminiReply = async (
   history: ChatHistoryItem[] = [],
   botName = 'Synthia'
 ): Promise<string> => {
+  const cacheKey = `${botName}:${prompt.trim().toLowerCase()}`;
+  if (history.length === 0) {
+    const cached = getCachedResponse(cacheKey);
+    if (cached) return cached;
+  }
+
   const chat = createGeminiChat(history, botName);
 
   const timeoutPromise = new Promise<never>((_, reject) =>
@@ -53,7 +63,11 @@ export const generateGeminiReply = async (
       chat.sendMessage(prompt),
       timeoutPromise,
     ]);
-    return result.response.text();
+    const text = result.response.text();
+    if (history.length === 0 && text) {
+      setCachedResponse(cacheKey, text);
+    }
+    return text;
   } catch (error: any) {
     throw formatGeminiError(error);
   }
@@ -65,6 +79,15 @@ export const streamGeminiReply = async (
   botName = 'Synthia',
   onChunk: (chunkText: string) => void
 ): Promise<string> => {
+  const cacheKey = `${botName}:${prompt.trim().toLowerCase()}`;
+  if (history.length === 0) {
+    const cached = getCachedResponse(cacheKey);
+    if (cached) {
+      onChunk(cached);
+      return cached;
+    }
+  }
+
   const chat = createGeminiChat(history, botName);
 
   try {
@@ -77,6 +100,10 @@ export const streamGeminiReply = async (
         fullText += text;
         onChunk(text);
       }
+    }
+
+    if (history.length === 0 && fullText) {
+      setCachedResponse(cacheKey, fullText);
     }
 
     return fullText;

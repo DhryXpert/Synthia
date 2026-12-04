@@ -23,7 +23,6 @@ import Sidebar from '../components/Sidebar';
 import ThemeToggle from '../components/ThemeToggle';
 import SettingsModal from '../components/SettingsModal';
 import { UserContext } from '../context/UserContext';
-import { useTheme } from '../context/ThemeContext';
 
 const QUICK_TOPICS: {
   label: string;
@@ -64,19 +63,11 @@ const Chat = () => {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const { user, clearUser } = useContext(UserContext);
-  const { setTheme } = useTheme();
   const navigate = useNavigate();
 
   const botName = user?.botName || 'Synthia';
   const firstName = user?.fullName?.split(' ')[0] || 'there';
   const isWelcomeScreen = messages.length === 0 && !isLoadingChat;
-
-  // Sync user's saved theme preference once loaded
-  useEffect(() => {
-    if (user?.theme) {
-      setTheme(user.theme);
-    }
-  }, [user?.theme, setTheme]);
 
   const fetchConversations = async () => {
     try {

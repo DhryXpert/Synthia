@@ -124,7 +124,7 @@ const Sidebar = ({
                       e.stopPropagation();
                       onDeleteChat(conv._id);
                     }}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500 transition-opacity cursor-pointer"
+                    className="opacity-100 md:opacity-0 md:group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500 transition-opacity cursor-pointer"
                     title="Delete chat"
                   >
                     <Trash2 size={14} />

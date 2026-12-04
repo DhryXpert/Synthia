@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import { X } from 'lucide-react';
 import axiosInstance from '../utils/axiosInstance';
 import { API_PATHS } from '../utils/apiPaths';
@@ -17,6 +17,13 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
   const [botName, setBotName] = useState(user?.botName || 'Synthia');
   const [selectedTheme, setSelectedTheme] = useState<'light' | 'dark'>(theme);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setBotName(user?.botName || 'Synthia');
+      setSelectedTheme(theme);
+    }
+  }, [isOpen, user?.botName, theme]);
 
   if (!isOpen) return null;
 
